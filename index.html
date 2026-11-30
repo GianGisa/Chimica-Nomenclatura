@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nomenclatura: composti binari</title>
+<style>
+:root{--inch:#17212b;--muto:#586676;--carta:#f5f7f8;--blu:#1565a8;--linea:#d5dde3;--ok:#146c43;--okb:#e3f3e9;--no:#a4262c;--nob:#fbe9ea;--evid:#ffe27a}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--inch);background:var(--carta)}
+header{background:#fff;border-bottom:3px solid var(--blu);padding:12px 16px 0;position:sticky;top:0;z-index:5}
+h1{font-size:1.15rem;margin:0 0 8px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{border:0;background:none;padding:10px 14px;font:inherit;font-weight:600;color:var(--muto);border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--blu);color:#fff}
+main{max-width:860px;margin:0 auto;padding:16px}
+main.largo{max-width:1250px}
+section[hidden]{display:none}
+.scheda{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:16px;margin-bottom:14px}
+input[type=text],select{font:inherit;padding:10px 12px;border:2px solid var(--linea);border-radius:8px;min-width:0}
+input[type=text]{flex:1}
+.riga{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-weight:600;border:2px solid var(--blu);background:var(--blu);color:#fff;border-radius:8px;padding:9px 14px;cursor:pointer}
+.btn.vuoto{background:#fff;color:var(--blu)}
+button:focus-visible,input:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+.formula{font-size:2.2rem;font-weight:700;letter-spacing:.02em}
+sub{font-size:.62em;line-height:0}
+.nomi{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:10px 0}
+.nomi dt{color:var(--muto)}.nomi dd{margin:0;font-weight:700}
+.famiglia{display:inline-block;background:#e7f0f8;color:#0d4a7d;border-radius:99px;padding:2px 12px;font-weight:600;font-size:.9rem}
+.avviso{border-left:5px solid #e0a100;background:#fff7dc;padding:8px 12px;border-radius:4px;margin:10px 0}
+.opzioni{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.opzioni button{font:inherit;border:2px solid var(--linea);background:#fff;border-radius:8px;padding:9px 14px;cursor:pointer;color:var(--inch)}
+.opzioni button.giusta{border-color:var(--ok);background:var(--okb);font-weight:700}
+.opzioni button.errata{border-color:var(--no);background:var(--nob);text-decoration:line-through}
+.perche{background:#f0f4f7;border-radius:8px;padding:10px 12px}
+.stati{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.stati span{border:1px solid var(--linea);border-radius:6px;padding:1px 9px;background:#fff}
+.stati span.usato{background:var(--evid);border-color:#b98a00;font-weight:700}
+ol.passi li{margin-bottom:10px}
+.link{border:0;background:none;color:var(--blu);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+.scorri{overflow-x:auto;padding-bottom:8px}
+.tavola{display:grid;grid-template-columns:repeat(18,minmax(62px,1fr));gap:2px;min-width:1150px}
+.cella{border:1px solid #9aa7b1;padding:2px 1px;text-align:center;cursor:pointer;font:inherit;color:var(--inch);min-height:66px;line-height:1.15}
+.cella b{display:block;font-size:1.15rem}
+.cella small{display:block;font-size:.62rem;color:#333}
+.cella .no{font-size:.7rem;font-weight:700;overflow-wrap:anywhere}
+.s{background:#f0b9a5}.d{background:#f3dab0}.p{background:#bfe0ce}.f{background:#b8e1f2}.x{background:#fff}
+.cella.sx{border-left:4px solid #1565a8}.cella.giu{border-bottom:4px solid #1565a8}
+.cella.scelta{outline:3px solid #111;outline-offset:-1px}
+.chip{font:inherit;border:1px solid var(--linea);border-radius:8px;background:#fff;padding:5px 10px;cursor:pointer;color:var(--inch)}
+label.spunta{display:inline-flex;gap:6px;align-items:center;margin:0 12px 6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muto);font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+<h1>Nomenclatura chimica: composti binari</h1>
+<nav role="tablist">
+<button role="tab" data-t="guida" aria-selected="true">Guidami</button>
+<button role="tab" data-t="traduci" aria-selected="false">Formula ↔ Nome</button>
+<button role="tab" data-t="estrai" aria-selected="false">A caso</button>
+<button role="tab" data-t="tavola" aria-selected="false">Tavola periodica</button>
+</nav>
+</header>
+<main>
+<section id="guida">
+  <div class="scheda">
+    <label for="gIn"><b>Scrivi la formula</b> (per esempio Fe2O3)</label>
+    <div class="riga" style="margin-top:8px">
+      <input type="text" id="gIn" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn" id="gVai">Inizia</button>
+      <button class="btn vuoto" id="gCaso">Scegli tu</button>
+    </div>
+  </div>
+  <div id="gOut"></div>
+</section>
+<section id="traduci" hidden>
+  <div class="scheda">
+    <label for="tIn"><b>Scrivi una formula o un nome</b></label>
+    <div class="riga" style="margin-top:8px">
+      <input type="text" id="tIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="CuO  oppure  ossido rameico">
+      <button class="btn" id="tVai">Cerca</button>
+    </div>
+  </div>
+  <div id="tOut"></div>
+</section>
+<section id="estrai" hidden>
+  <div class="scheda">
+    <b>Quali famiglie?</b><div id="eFam" style="margin:8px 0"></div>
+    <div class="riga">
+      <label for="eModo">Cosa vedo:</label>
+      <select id="eModo"><option value="tutto">formula e nomi</option><option value="formula">solo la formula</option><option value="nome">solo un nome</option></select>
+      <button class="btn" id="eVai">Genera</button>
+    </div>
+  </div>
+  <div id="eOut"></div>
+</section>
+<section id="tavola" hidden>
+  <p>I numeri in grassetto in ogni casella sono i numeri di ossidazione di riferimento. La linea blu separa i non metalli (a destra, in alto) dai metalli; l’idrogeno è un non metallo. Tocca un elemento.</p>
+  <div class="scorri"><div class="tavola" id="griglia"></div></div>
+  <div id="pEl"></div>
+</section>
+</main>
+<footer>Numeri di ossidazione trascritti dalla tavola periodica Zanichelli. Prototipo limitato ai composti binari presenti in archivio.</footer>
+
+<script>
+/* ===== DATI: unica fonte per programma e foglio di verifica ===== */
+// Numeri di ossidazione trascritti dalla tavola periodica Zanichelli fornita (stessa grafia).
+// Formato: simbolo,nome,numeri   (l'ordine segue il numero atomico, da 1 a 118)
+const ELEMENTI = `H,idrogeno,±1|He,elio,––|Li,litio,+1|Be,berillio,+2|B,boro,+3|C,carbonio,+2±4|N,azoto,+2±3+4+5|O,ossigeno,−2|F,fluoro,−1|Ne,neon,––|Na,sodio,+1|Mg,magnesio,+2|Al,alluminio,+3|Si,silicio,+2±4|P,fosforo,±3+5|S,zolfo,−2+4+6|Cl,cloro,±1+3+5+7|Ar,argon,––|K,potassio,+1|Ca,calcio,+2|Sc,scandio,+3|Ti,titanio,+2+3+4|V,vanadio,+2+3+4+5|Cr,cromo,+2+3+6|Mn,manganese,+2+3+4+6+7|Fe,ferro,+2+3|Co,cobalto,+2+3|Ni,nichel,+2+3|Cu,rame,+1+2|Zn,zinco,+2|Ga,gallio,+3|Ge,germanio,+2+4|As,arsenico,±3+5|Se,selenio,−2+4+6|Br,bromo,±1+3+5|Kr,cripton,––|Rb,rubidio,+1|Sr,stronzio,+2|Y,ittrio,+3|Zr,zirconio,+4|Nb,niobio,+3+5|Mo,molibdeno,+1+2+3+4+5+6|Tc,tecnezio,+4+5+6+7|Ru,rutenio,+2+3+4+5+6+7|Rh,rodio,+3|Pd,palladio,+2+4|Ag,argento,+1|Cd,cadmio,+2|In,indio,+3|Sn,stagno,+2+4|Sb,antimonio,±3+5|Te,tellurio,−2+4+6|I,iodio,±1+5+7|Xe,xenon,––|Cs,cesio,+1|Ba,bario,+2|La,lantanio,+3|Ce,cerio,+3+4|Pr,praseodimio,+3|Nd,neodimio,+3|Pm,promezio,+3|Sm,samario,+2+3|Eu,europio,+2+3|Gd,gadolinio,+3|Tb,terbio,+3|Dy,disprosio,+3|Ho,olmio,+3|Er,erbio,+3|Tm,tulio,+2+3|Yb,itterbio,+2+3|Lu,lutezio,+3|Hf,afnio,+4|Ta,tantalio,+5|W,tungsteno,+2+3+4+5+6|Re,renio,+4+6+7|Os,osmio,+2+3+4+6+8|Ir,iridio,+3+4|Pt,platino,+2+4|Au,oro,+1+3|Hg,mercurio,+1+2|Tl,tallio,+1+3|Pb,piombo,+2+4|Bi,bismuto,+3+5|Po,polonio,+2+4+6|At,astato,±1+3+5+7|Rn,radon,––|Fr,francio,+1|Ra,radio,+2|Ac,attinio,+3|Th,torio,+4|Pa,protoattinio,+4+5|U,uranio,+3+4+5+6|Np,nettunio,+3+4+5+6|Pu,plutonio,+3+4+5+6|Am,americio,+3+4+5+6|Cm,curio,+3|Bk,berkelio,+3+4|Cf,californio,+3|Es,einsteinio,+3|Fm,fermio,+3|Md,mendelevio,+2+3|No,nobelio,+2+3|Lr,laurenzio,+3|Rf,rutherfordio,+4|Db,dubnio,––|Sg,seaborgio,––|Bh,bohrio,––|Hs,hassio,––|Mt,meitnerio,––|Ds,darmstadio,––|Rg,roentgenio,––|Cn,copernicio,––|Nh,nihonio,––|Fl,flerovio,––|Mc,moscovio,––|Lv,livermorio,––|Ts,tennessinio,––|Og,oganessio,––`
+.split('|').map((r,i)=>{const [s,nome,no]=r.split(',');return {z:0,s,nome,no,i}});
+// L'elenco è in ordine di numero atomico salvo il blocco 89-103 che precede 104: lo Z si assegna qui.
+ELEMENTI.forEach((e,i)=>e.z=i+1);
+const EL = Object.fromEntries(ELEMENTI.map(e=>[e.s,e]));
+
+// Linea a scaletta della tavola: a destra / sopra stanno i non metalli (H a parte).
+const NON_METALLI = new Set('H He B C N O F Ne Si P S Cl Ar As Se Br Kr Te I Xe At Rn'.split(' '));
+
+function statiDi(s){
+  const out=[]; const re=/([±+−])(\d)/g; let m;
+  while((m=re.exec(EL[s].no))){const n=+m[2]; if(m[1]==='±'){out.push(n,-n)} else out.push(m[1]==='+'?n:-n)}
+  return out;
+}
+const positiviDi = s => statiDi(s).filter(n=>n>0).sort((a,b)=>a-b);
+
+const FAMIGLIE = {
+  basico:     {nome:'Ossido basico', desc:'metallo + ossigeno'},
+  anidride:   {nome:'Anidride o altro ossido di non metallo', desc:'in genere non metallo + ossigeno; qui anche alcuni metalli con n.o. alto e ossidi con nome particolare'},
+  perossido:  {nome:'Perossido', desc:'contiene due ossigeni legati tra loro, ciascuno con n.o. −1'},
+  idruroM:    {nome:'Idruro metallico', desc:'metallo + idrogeno'},
+  idruroC:    {nome:'Idruro covalente / composto con nome d’uso', desc:'idrogeno con un non metallo, con nome tradizionale particolare'},
+  idracido:   {nome:'Idracido', desc:'idrogeno + F, Cl, Br, I, S, Se o Te'},
+  sale:       {nome:'Sale binario', desc:'metallo + non metallo che viene da un idracido'},
+  covalente:  {nome:'Composto tra due non metalli (approfondimento)', desc:'due non metalli, senza idrogeno'}
+};
+
+/* Righe: formula | elemento che dà il nome | suo n.o. | nome tradizionale | altri nomi (;) | nota
+   Il nome IUPAC (a prefissi) e il nome di Stock sono costruiti dalle regole più sotto. */
+const BLOCCHI = {
+basico:`
+Li2O|Li|1|ossido di litio
+Na2O|Na|1|ossido di sodio
+K2O|K|1|ossido di potassio
+Rb2O|Rb|1|ossido di rubidio
+Cs2O|Cs|1|ossido di cesio
+MgO|Mg|2|ossido di magnesio
+CaO|Ca|2|ossido di calcio
+SrO|Sr|2|ossido di stronzio
+BaO|Ba|2|ossido di bario
+Al2O3|Al|3|ossido di alluminio||Si comporta sia da basico sia da acido (anfotero); a scuola di solito si nomina così.
+ZnO|Zn|2|ossido di zinco||Si comporta sia da basico sia da acido (anfotero); a scuola di solito si nomina così.
+Ag2O|Ag|1|ossido di argento
+FeO|Fe|2|ossido ferroso
+Fe2O3|Fe|3|ossido ferrico
+Cu2O|Cu|1|ossido rameoso
+CuO|Cu|2|ossido rameico
+SnO|Sn|2|ossido stannoso||Ha anche comportamento anfotero (sia basico sia acido).
+SnO2|Sn|4|ossido stannico||Ha anche comportamento anfotero (sia basico sia acido).
+PbO|Pb|2|ossido piomboso||Ha anche comportamento anfotero (sia basico sia acido).
+PbO2|Pb|4|ossido piombico|biossido di piombo|Ha anche comportamento anfotero (sia basico sia acido).
+Hg2O|Hg|1|ossido mercuroso||Eccezione: il mercurio(I) va sempre a coppie (Hg2), quindi la formula non si riduce.
+HgO|Hg|2|ossido mercurico
+Au2O|Au|1|ossido auroso
+Au2O3|Au|3|ossido aurico||Ha anche comportamento anfotero (sia basico sia acido).
+CoO|Co|2|ossido cobaltoso
+Co2O3|Co|3|ossido cobaltico
+NiO|Ni|2|ossido nicheloso
+Ni2O3|Ni|3|ossido nichelico
+CrO|Cr|2|ossido cromoso||Il cromo ha anche +6: con quel numero forma un’anidride (CrO3).
+Cr2O3|Cr|3|ossido cromico||Ha anche comportamento anfotero. Il cromo ha pure +6: con quel numero forma un’anidride (CrO3).
+MnO|Mn|2|ossido manganoso||Il manganese cambia comportamento: con +2 e +3 forma ossidi basici, con +6 e +7 anidridi.
+Mn2O3|Mn|3|ossido manganico||Il manganese cambia comportamento: con +2 e +3 forma ossidi basici, con +6 e +7 anidridi.
+`,
+anidride:`
+B2O3|B|3|anidride borica
+CO|C|2|ossido di carbonio|monossido di carbonio|Eccezione: non si chiama anidride. È un ossido neutro, non un ossido acido.
+CO2|C|4|anidride carbonica
+SiO2|Si|4|anidride silicica
+N2O|N|1|protossido di azoto||Eccezione: nome particolare. È un ossido neutro. Sulla tua tavola l’azoto non riporta +1.
+NO|N|2|ossido di azoto|ossido nitrico|Eccezione: non si chiama anidride. È un ossido neutro. Il nome “ossido di azoto” da solo è generico.
+N2O3|N|3|anidride nitrosa
+NO2|N|4|biossido di azoto|ipoazotide|Eccezione: non si chiama anidride semplice. Alcuni testi chiamano “ipoazotide” NO2, altri N2O4.
+N2O4|N|4|ipoazotide||È formato da due unità NO2 unite: la formula non si semplifica. Il nome “ipoazotide” è usato anche per NO2.
+N2O5|N|5|anidride nitrica
+P2O3|P|3|anidride fosforosa||La molecola reale è P4O6: negli esercizi si usa P2O3.
+P2O5|P|5|anidride fosforica||La molecola reale è P4O10: negli esercizi si usa P2O5.
+As2O3|As|3|anidride arseniosa||Ha anche comportamento anfotero (sia basico sia acido).
+As2O5|As|5|anidride arsenica
+SO2|S|4|anidride solforosa
+SO3|S|6|anidride solforica
+SeO2|Se|4|anidride seleniosa
+SeO3|Se|6|anidride selenica
+TeO2|Te|4|anidride tellurosa
+TeO3|Te|6|anidride tellurica
+Cl2O|Cl|1|anidride ipoclorosa
+Cl2O3|Cl|3|anidride clorosa
+Cl2O5|Cl|5|anidride clorica
+Cl2O7|Cl|7|anidride perclorica
+Br2O|Br|1|anidride ipobromosa
+Br2O3|Br|3|anidride bromosa
+Br2O5|Br|5|anidride bromica
+I2O|I|1|anidride ipoiodosa
+I2O5|I|5|anidride iodica
+I2O7|I|7|anidride periodica
+CrO3|Cr|6|anidride cromica||Un metallo con n.o. alto (+6) si comporta come un non metallo.
+MnO2|Mn|4|biossido di manganese|anidride manganosa|Caso variabile: i testi differiscono sia sul nome sia sulla famiglia (anche anfotero). Segui ciò che è stato detto in classe.
+MnO3|Mn|6|anidride manganica||Un metallo con n.o. alto si comporta come un non metallo.
+Mn2O7|Mn|7|anidride permanganica||Un metallo con n.o. alto si comporta come un non metallo.
+`,
+perossido:`
+H2O2|H|1|perossido di idrogeno|acqua ossigenata
+Li2O2|Li|1|perossido di litio
+Na2O2|Na|1|perossido di sodio
+K2O2|K|1|perossido di potassio
+MgO2|Mg|2|perossido di magnesio
+CaO2|Ca|2|perossido di calcio
+BaO2|Ba|2|perossido di bario
+`,
+idruroM:`
+LiH|Li|1|idruro di litio
+NaH|Na|1|idruro di sodio
+KH|K|1|idruro di potassio
+MgH2|Mg|2|idruro di magnesio
+CaH2|Ca|2|idruro di calcio
+BaH2|Ba|2|idruro di bario
+AlH3|Al|3|idruro di alluminio
+FeH2|Fe|2|idruro ferroso
+FeH3|Fe|3|idruro ferrico
+`,
+idruroC:`
+H2O|H|1|acqua
+BH3|B|3|borano||Forma da esercizio: in condizioni ordinarie il composto esiste come B2H6.
+CH4|C|-4|metano
+SiH4|Si|4|silano
+NH3|N|-3|ammoniaca
+PH3|P|-3|fosfina||Per convenzione scolastica P ha −3 (P e H hanno elettronegatività quasi uguale).
+AsH3|As|-3|arsina||Per convenzione scolastica As ha −3 (As e H hanno elettronegatività quasi uguale).
+`,
+idracido:`
+HF|F|-1|acido fluoridrico
+HCl|Cl|-1|acido cloridrico
+HBr|Br|-1|acido bromidrico
+HI|I|-1|acido iodidrico
+H2S|S|-2|acido solfidrico
+H2Se|Se|-2|acido selenidrico
+H2Te|Te|-2|acido telluridrico
+`,
+sale:`
+LiF|Li|1|fluoruro di litio
+LiCl|Li|1|cloruro di litio
+NaF|Na|1|fluoruro di sodio
+NaCl|Na|1|cloruro di sodio|sale da cucina
+NaBr|Na|1|bromuro di sodio
+NaI|Na|1|ioduro di sodio
+KCl|K|1|cloruro di potassio
+KBr|K|1|bromuro di potassio
+KI|K|1|ioduro di potassio
+MgCl2|Mg|2|cloruro di magnesio
+CaF2|Ca|2|fluoruro di calcio
+CaCl2|Ca|2|cloruro di calcio
+BaCl2|Ba|2|cloruro di bario
+AlF3|Al|3|fluoruro di alluminio
+AlCl3|Al|3|cloruro di alluminio
+ZnCl2|Zn|2|cloruro di zinco
+AgCl|Ag|1|cloruro di argento
+AgBr|Ag|1|bromuro di argento
+AgI|Ag|1|ioduro di argento
+Na2S|Na|1|solfuro di sodio
+K2S|K|1|solfuro di potassio
+MgS|Mg|2|solfuro di magnesio
+CaS|Ca|2|solfuro di calcio
+Al2S3|Al|3|solfuro di alluminio
+ZnS|Zn|2|solfuro di zinco
+Ag2S|Ag|1|solfuro di argento
+K2Se|K|1|seleniuro di potassio
+Na2Te|Na|1|tellururo di sodio
+FeCl2|Fe|2|cloruro ferroso
+FeCl3|Fe|3|cloruro ferrico
+FeBr3|Fe|3|bromuro ferrico
+FeS|Fe|2|solfuro ferroso
+Fe2S3|Fe|3|solfuro ferrico
+CuCl|Cu|1|cloruro rameoso
+CuCl2|Cu|2|cloruro rameico
+CuBr2|Cu|2|bromuro rameico
+Cu2S|Cu|1|solfuro rameoso
+CuS|Cu|2|solfuro rameico
+SnCl2|Sn|2|cloruro stannoso
+SnCl4|Sn|4|cloruro stannico
+PbI2|Pb|2|ioduro piomboso
+PbCl4|Pb|4|cloruro piombico
+PbS|Pb|2|solfuro piomboso
+Hg2Cl2|Hg|1|cloruro mercuroso||Eccezione: il mercurio(I) va sempre a coppie (Hg2), quindi la formula non si riduce.
+HgCl2|Hg|2|cloruro mercurico
+HgS|Hg|2|solfuro mercurico
+AuCl|Au|1|cloruro auroso
+AuCl3|Au|3|cloruro aurico
+CoCl2|Co|2|cloruro cobaltoso
+CoCl3|Co|3|cloruro cobaltico
+NiCl2|Ni|2|cloruro nicheloso
+NiS|Ni|2|solfuro nicheloso
+CrCl3|Cr|3|cloruro cromico
+MnCl2|Mn|2|cloruro manganoso
+`,
+covalente:`
+OF2|O|2|||Il fluoro è più elettronegativo: l’ossigeno diventa +2, valore non riportato sulla tua tavola.
+PCl3|P|3|cloruro fosforoso
+PCl5|P|5|cloruro fosforico
+CCl4|C|4|
+SiCl4|Si|4|
+SF4|S|4|
+SF6|S|6|
+`
+};
+
+// Formule che indicano lo stesso composto
+const FORMULE_ALTERNATIVE = {P4O6:'P2O3', P4O10:'P2O5'};
+
+function leggiFormula(f){
+  if(!/^([A-Z][a-z]?\d*)+$/.test(f)) return null;
+  return [...f.matchAll(/([A-Z][a-z]?)(\d*)/g)].map(m=>({s:m[1],n:m[2]?+m[2]:1}));
+}
+
+const PREFISSI = ['','mono','di','tri','tetra','penta','esa','epta'];
+function conPrefisso(n,parola){
+  const p=PREFISSI[n];
+  if(p==='mono' && parola==='ossido') return 'monossido';
+  return p+parola;
+}
+const RADICE_ANIONE = {O:'ossido',H:'idruro',F:'fluoruro',Cl:'cloruro',Br:'bromuro',I:'ioduro',S:'solfuro',Se:'seleniuro',Te:'tellururo'};
+const ROMANI = ['','I','II','III','IV','V','VI','VII','VIII'];
+
+const COMPOSTI = [];
+for(const [fam,testo] of Object.entries(BLOCCHI)){
+  for(const riga of testo.trim().split('\n')){
+    const [f,el,no,trad,alt,nota] = riga.split('|');
+    const parti = leggiFormula(f);
+    const principale = parti.find(p=>p.s===el);
+    const altro = parti.find(p=>p.s!==el);
+    // quale dei due elementi dà la parola "…uro / ossido" nel nome IUPAC
+    let anione, catione;
+    if(fam==='idracido'){ anione=principale; catione=altro; }
+    else if(fam==='covalente' && el==='O'){ anione=altro; catione=principale; }
+    else { catione=principale; anione=altro; }
+    if(f==='H2O'){ catione=parti[0]; anione=parti[1]; }
+
+    const parola = RADICE_ANIONE[anione.s];
+    const piuStati = positiviDi(catione.s).length>1;
+    let primo = parola;
+    if(anione.n>1) primo = conPrefisso(anione.n,parola);
+    else if(piuStati && catione.s!=='H') primo = conPrefisso(1,parola);
+    const secondo = (catione.n>1?PREFISSI[catione.n]:'') + EL[catione.s].nome;
+    const iupac = `${primo} di ${secondo}`;
+
+    let stock = null;
+    if(!['perossido','idruroC','idracido'].includes(fam) && !(el==='O'&&fam==='covalente') && f!=='N2O4'){
+      stock = `${parola} di ${EL[catione.s].nome}` + (piuStati || f==='N2O' ? `(${ROMANI[+no]})` : '');
+    }
+    const noPrincipale = +no;
+    const noAltro = -(noPrincipale*principale.n)/altro.n;
+    COMPOSTI.push({f, fam, el, no:noPrincipale, altro:altro.s, noAltro, parti,
+      trad: trad||null, alt: alt?alt.split(';'):[], iupac, stock, nota: nota || (fam==='perossido'?'Nei perossidi ogni ossigeno vale −1: la tavola riporta solo −2.':'')});
+  }
+}
+
+if(typeof module!=='undefined') module.exports={ELEMENTI,EL,NON_METALLI,statiDi,positiviDi,FAMIGLIE,COMPOSTI,FORMULE_ALTERNATIVE,leggiFormula,ROMANI};
+
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bella=f=>esc(f).replace(/\d+/g,n=>`<sub>${n}</sub>`);
+const segno=n=>n>0?'+'+n:'−'+Math.abs(n);
+const perFormula=Object.fromEntries(COMPOSTI.map(c=>[c.f,c]));
+const mischia=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const quanti=(c,s)=>c.parti.find(p=>p.s===s).n;
+const nomeEl=s=>EL[s].nome;
+const tipo=s=>s==='H'?'idrogeno (non metallo)':NON_METALLI.has(s)?'non metallo':'metallo';
+
+/* ---------- spiegazioni ---------- */
+function conto(c){
+  const a=c.el,b=c.altro,na=quanti(c,a),nb=quanti(c,b);
+  const tot=nb*c.noAltro;
+  return `Il composto è neutro: la somma dei numeri di ossidazione è 0.<br>${nomeEl(b)}: ${nb} × (${segno(c.noAltro)}) = ${segno(tot)}. `+
+   `Quindi ${nomeEl(a)} deve totalizzare ${segno(-tot)}; gli atomi sono ${na}, perciò ognuno ha <b>${segno(c.no)}</b>.`;
+}
+function striscia(s,usato){
+  const st=statiDi(s);
+  let h=`<div class="stati">${esc(nomeEl(s))}, in tavola <b>${EL[s].no}</b>: `+st.map(n=>`<span class="${n===usato?'usato':''}">${segno(n)}</span>`).join('');
+  if(!st.includes(usato)) h+=`<span class="usato">${segno(usato)} (non in tavola)</span>`;
+  return h+'</div>';
+}
+function formaTrad(c){
+  const t=c.trad;
+  if(!t) return null;
+  if(c.fam==='idracido') return 'acido … -idrico';
+  if(c.fam==='perossido') return 'perossido di …';
+  if(['CO','NO','N2O','NO2','N2O4','MnO2','H2O','BH3','CH4','SiH4','NH3','PH3','AsH3'].includes(c.f)) return 'nome particolare';
+  if(/ di /.test(t)) return '… di (nome dell’elemento)';
+  if(/^anidride ipo/.test(t)) return 'ipo- … -oso/-osa';
+  if(/^anidride per/.test(t)) return 'per- … -ico/-ica';
+  return /os[oa]$/.test(t)?'-oso/-osa':'-ico/-ica';
+}
+const FORME=['… di (nome dell’elemento)','-oso/-osa','-ico/-ica','ipo- … -oso/-osa','per- … -ico/-ica','nome particolare'];
+const SCALA_ANIDRIDI={
+ B:'Si nomina una sola anidride (+3): desinenza -ica.',
+ C:'Con +4 è l’anidride carbonica. Il +2 (CO) ha un nome a parte.',
+ Si:'In questa famiglia si nomina il +4: anidride silicica.',
+ N:'Per le anidridi dell’azoto: +3 → nitrosa, +5 → nitrica.',
+ P:'+3 → fosforosa, +5 → fosforica.', As:'+3 → arseniosa, +5 → arsenica.',
+ S:'+4 → solforosa, +6 → solforica.', Se:'+4 → seleniosa, +6 → selenica.', Te:'+4 → tellurosa, +6 → tellurica.',
+ Cl:'Quattro gradini: +1 ipo…osa, +3 …osa, +5 …ica, +7 per…ica.',
+ Br:'Tre gradini: +1 ipobromosa, +3 bromosa, +5 bromica.',
+ I:'+1 ipoiodosa, +5 iodica, +7 periodica. Sulla tavola manca il +3: i nomi seguono lo schema del cloro.',
+ Cr:'L’anidride del cromo è quella con +6: cromica.',
+ Mn:'Tra le anidridi del manganese: +6 → manganica, +7 → permanganica.'
+};
+function percheTrad(c){
+  if(!c.trad) return 'Per questo composto l’archivio riporta solo il nome a prefissi.';
+  const f=formaTrad(c);
+  if(c.fam==='idracido') return 'Soluzione acquosa di un composto tra H e un non metallo, senza ossigeno: “acido” + nome del non metallo + <b>-idrico</b>. Il nome a prefissi (…uro di idrogeno) indica il composto.';
+  if(c.fam==='perossido') return 'Si scrive “perossido di” + nome dell’altro elemento.';
+  if(f==='nome particolare') return 'È un nome d’uso o un’eccezione: si impara a memoria. La regola dei suffissi qui non basta.';
+  if(c.fam==='anidride') return 'Le anidridi si chiamano “anidride” + aggettivo. '+(SCALA_ANIDRIDI[c.el]||'');
+  const piu=positiviDi(c.el).length>1;
+  if(!piu) return `${nomeEl(c.el)} ha in tavola un solo numero di ossidazione: basta “… di ${nomeEl(c.el)}”, senza suffissi.`;
+  let coppia=positiviDi(c.el); if(c.el==='Cr'||c.el==='Mn') coppia=[2,3];
+  if(c.el==='P') coppia=[3,5];
+  return `${nomeEl(c.el)} ha più numeri di ossidazione. In questa famiglia si confrontano ${segno(coppia[0])} e ${segno(coppia[1])}: il minore prende <b>-oso</b>, il maggiore <b>-ico</b>. Qui è ${segno(c.no)}.`;
+}
+function percheIupac(c){
+  return `I prefissi contano gli atomi scritti nella formula: ${c.parti.map(p=>`${p.n} di ${nomeEl(p.s)}`).join(', ')}. `+
+  `(mono = 1, di = 2, tri = 3, tetra = 4, penta = 5, esa = 6, epta = 7). Con un solo atomo, “mono” si usa davanti a ossido o …uro quando l’altro elemento ha più numeri positivi in tavola; davanti al secondo elemento si omette.`;
+}
+function percheFormula(c){
+  const a=c.el,b=c.altro,x=Math.abs(c.no),y=Math.abs(c.noAltro);
+  let t=`Dal nome alla formula: i totali positivo e negativo devono pareggiare. ${nomeEl(a)} ${segno(c.no)} × ${quanti(c,a)} e ${nomeEl(b)} ${segno(c.noAltro)} × ${quanti(c,b)} danno somma 0.`;
+  if(c.fam==='perossido') t+=' Nei perossidi i due ossigeni restano in coppia (O<sub>2</sub>): la formula non si semplifica.';
+  else if(c.f.startsWith('Hg2')) t+=' Il mercurio(I) resta in coppia (Hg<sub>2</sub>): la formula non si semplifica.';
+  else if(c.f==='N2O4') t+=' Qui la formula non si semplifica in NO<sub>2</sub>, che è un altro composto.';
+  else t+=` Trucco: incrocio i valori ${x} e ${y} come indici e, se si può, semplifico.`;
+  return t;
+}
+function nomiHTML(c){
+  let h='<dl class="nomi">';
+  h+=`<dt>Tradizionale</dt><dd>${c.trad?esc(c.trad):'—'}</dd>`;
+  h+=`<dt>IUPAC (prefissi)</dt><dd>${esc(c.iupac)}</dd>`;
+  if(c.stock) h+=`<dt>Stock</dt><dd>${esc(c.stock)}</dd>`;
+  if(c.alt.length) h+=`<dt>Detto anche</dt><dd>${esc(c.alt.join(', '))}</dd>`;
+  return h+'</dl>';
+}
+function schedaHTML(c){
+  return `<div class="scheda"><div class="formula">${bella(c.f)}</div><span class="famiglia">${FAMIGLIE[c.fam].nome}</span>${nomiHTML(c)}
+  ${c.nota?`<div class="avviso">${esc(c.nota)}</div>`:''}
+  <details><summary><b>Perché si chiama così</b></summary><ol class="passi">
+  <li>Due elementi: è un composto binario. ${c.parti.map(p=>`${nomeEl(p.s)}: ${tipo(p.s)}`).join('; ')}.</li>
+  <li>Famiglia: ${FAMIGLIE[c.fam].nome.toLowerCase()} (${FAMIGLIE[c.fam].desc}).</li>
+  <li>${conto(c)}${striscia(c.el,c.no)}${striscia(c.altro,c.noAltro)}</li>
+  <li><b>Tradizionale.</b> ${percheTrad(c)}</li>
+  <li><b>IUPAC.</b> ${percheIupac(c)}</li>
+  <li>${percheFormula(c)}</li></ol></details>
+  <p><button class="link" data-guida="${c.f}">Fammi ragionare passo per passo</button></p></div>`;
+}
+
+/* ---------- lettura di ciò che si scrive ---------- */
+function pulisciFormula(t){return t.replace(/[₀-₉]/g,d=>d.charCodeAt(0)-8320).replace(/\s/g,'')}
+function cercaFormula(t){
+  const f=pulisciFormula(t);
+  const chiavi=[...COMPOSTI.map(c=>[c.f,c.f]),...Object.entries(FORMULE_ALTERNATIVE)];
+  let h=chiavi.find(k=>k[0]===f); if(h) return {c:perFormula[h[1]]};
+  const parti=leggiFormula(f);
+  if(parti && parti.every(p=>EL[p.s])){
+    // stessi atomi scritti in ordine diverso
+    const firma=a=>a.map(p=>p.s+p.n).sort().join();
+    const c=COMPOSTI.find(c=>firma(c.parti)===firma(parti));
+    if(c) return {c,msg:`Gli atomi sono giusti, ma la formula si scrive ${c.f}.`};
+    return {parti,f};
+  }
+  const m=chiavi.filter(k=>k[0].toLowerCase()===f.toLowerCase());
+  if(m.length===1) return {c:perFormula[m[0][1]],msg:'Attenzione a maiuscole e minuscole nei simboli.'};
+  return null;
+}
+function analisiFuori(parti){
+  const s=[...new Set(parti.map(p=>p.s))];
+  const ha=x=>s.includes(x), metalli=s.filter(x=>!NON_METALLI.has(x));
+  if(s.length===1) return 'C’è un solo elemento: non è un composto.';
+  if(s.length===2) return 'È binario, ma <b>non è nel mio archivio</b>: non invento il nome. Controlla gli indici oppure chiedi conferma.';
+  let t='Ha tre o più elementi: <b>non è un composto binario</b>. I nomi di questa famiglia non sono ancora nel programma. ';
+  const idrossido=metalli.length&&ha('O')&&ha('H')&&parti[0].s===metalli[0];
+  if(s.length===3&&idrossido) t+='Dall’aspetto (metallo, O, H) può essere un <b>idrossido</b>.';
+  else if(s.length===3&&ha('H')&&ha('O')&&!metalli.length&&parti[0].s==='H') t+='Dall’aspetto (H, non metallo, O) può essere un <b>ossiacido</b>.';
+  else if(s.length===3&&ha('O')&&metalli.length&&!ha('H')) t+='Dall’aspetto (metallo, altro elemento, O) può essere un <b>sale ternario</b>.';
+  return t;
+}
+function norma(t){
+  let s=t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\bd['’]\s*/g,'di ');
+  s=s.replace(/\(\s*\+?([1-8])\s*\)/g,(m,n)=>ROMANI[+n].toLowerCase()).replace(/[^a-z0-9]/g,'');
+  return s.replace(/^bi(?=ossido|cloruro|solfuro|bromuro)/,'di').replace(/pentossido/,'pentaossido').replace(/tetrossido/,'tetraossido')
+   .replace(/esossido/,'esaossido').replace(/(eptossido|ettaossido|ettossido)/,'eptaossido').replace(/monoossido/,'monossido').replace(/joduro/,'ioduro');
+}
+const senzaMono=s=>s.replace(/^monossido/,'ossido').replace(/^mono(?=[a-z]+uro)/,'');
+const nomiDi=c=>[c.trad,c.iupac,c.stock,...c.alt].filter(Boolean);
+function cercaNome(t){
+  const q=norma(t);
+  let trovati=COMPOSTI.filter(c=>nomiDi(c).some(n=>norma(n)===q));
+  const incompleti=COMPOSTI.filter(c=>c.stock&&/\(/.test(c.stock)&&norma(c.stock.replace(/\(.*\)/,''))===q);
+  if(!trovati.length&&incompleti.length<2) trovati=COMPOSTI.filter(c=>nomiDi(c).some(n=>senzaMono(norma(n))===senzaMono(q)));
+  return {trovati,incompleti:incompleti.length>1?incompleti.filter(c=>!trovati.includes(c)):[]};
+}
+function traduci(){
+  const t=$('#tIn').value.trim(), out=$('#tOut');
+  if(!t){out.innerHTML='';return}
+  const n=cercaNome(t);
+  if(n.trovati.length||n.incompleti.length){
+    let h=n.trovati.map(schedaHTML).join('');
+    if(n.incompleti.length) h+=`<div class="scheda"><div class="avviso">${n.trovati.length?'Attenzione: senza altre indicazioni questo nome può confondersi con altri composti.':'Nome incompleto: manca il numero di ossidazione o il prefisso. Può riferirsi a più composti.'}</div>`+
+      n.incompleti.map(c=>`<p><b>${bella(c.f)}</b>: ${esc(c.stock)}</p>`).join('')+'</div>';
+    out.innerHTML=h;return;
+  }
+  const r=cercaFormula(t);
+  if(r&&r.c) out.innerHTML=(r.msg?`<div class="avviso">${esc(r.msg)}</div>`:'')+schedaHTML(r.c);
+  else if(r) out.innerHTML=`<div class="scheda"><div class="formula">${bella(r.f)}</div><p>${analisiFuori(r.parti)}</p></div>`;
+  else out.innerHTML='<div class="scheda">Non lo trovo nel mio archivio. Controlla come è scritto.</div>';
+}
+
+/* ---------- guida ---------- */
+function opzioniNome(c){
+  const [a,b]=c.iupac.split(' di ');
+  const nomi=new Set([c.iupac]);
+  const radice=Object.values({O:'ossido',H:'idruro',F:'fluoruro',Cl:'cloruro',Br:'bromuro',I:'ioduro',S:'solfuro',Se:'seleniuro',Te:'tellururo'}).find(r=>a.endsWith(r)||(r==='ossido'&&a.endsWith('ossido')));
+  const el2=c.parti.map(p=>p.s).map(nomeEl).find(n=>b.endsWith(n));
+  for(const x of mischia(['','di','tri','tetra','penta'])) for(const y of mischia(['','di','tri'])){
+    if(nomi.size>=4) break;
+    const primo=x==='tri'||x==='tetra'||x==='penta'||x==='di'?x+radice:radice;
+    const cand=`${primo} di ${y}${el2}`;
+    if(senzaMono(norma(cand))!==senzaMono(norma(c.iupac))) nomi.add(cand);
+  }
+  return mischia([...nomi]);
+}
+function passiGuida(c){
+  const p=[]; const els=c.parti.map(x=>x.s); const haO=els.includes('O');
+  p.push({q:'Quanti elementi diversi ci sono nella formula?',o:['1','2','3 o più'],g:'2',w:`Ci sono ${els.map(nomeEl).join(' e ')}: è un <b>composto binario</b>.`});
+  p.push({q:'C’è l’ossigeno?',o:['Sì','No'],g:haO?'Sì':'No',w:haO?'Con l’ossigeno bisogna capire chi è il compagno e controllare i numeri di ossidazione.':'Senza ossigeno: guardo se c’è idrogeno e di che tipo sono gli elementi.'});
+  const coppia=els.map(s=>NON_METALLI.has(s)?(s==='H'?'H':'N'):'M');
+  const opz=['metallo + non metallo','due non metalli (H compreso)'];
+  p.push({q:'Di che tipo sono i due elementi? (Usa la linea blu della tavola.)',o:opz,g:coppia.includes('M')?opz[0]:opz[1],w:els.map(s=>`${nomeEl(s)}: ${tipo(s)}`).join('; ')+'.'});
+  if(haO&&!els.includes('F')){
+    const altro=els.find(s=>s!=='O'); const nO=quanti(c,'O'), nA=quanti(c,altro), ip=2*nO/nA;
+    let w=`Prova con O = −2: ${nomeEl(altro)} dovrebbe avere ${segno(+ip.toFixed(2))}. `;
+    if(c.fam==='perossido') w+=`In tavola ${nomeEl(altro)} è <b>${EL[altro].no}</b>: quel valore non c’è. È un <b>perossido</b>: ogni O vale −1 (eccezione: la tavola riporta solo −2).`;
+    else if(c.f==='N2O') w+='Il +1 non è sulla tua tavola, ma N<sub>2</sub>O <b>non</b> è un perossido: è un’eccezione da ricordare.';
+    else w+='Il valore è tra quelli in tavola: l’ossigeno è normale, −2.';
+    p.push({q:'Quanto vale qui ogni ossigeno?',o:['−2 (normale)','−1 (perossido)'],g:c.fam==='perossido'?'−1 (perossido)':'−2 (normale)',w});
+  }
+  const altre=mischia(Object.keys(FAMIGLIE).filter(k=>k!==c.fam)).slice(0,3);
+  p.push({q:'A quale famiglia appartiene?',o:mischia([c.fam,...altre]).map(k=>FAMIGLIE[k].nome),g:FAMIGLIE[c.fam].nome,w:`${FAMIGLIE[c.fam].nome}: ${FAMIGLIE[c.fam].desc}.`});
+  const cand=new Set([c.no,...statiDi(c.el)]); for(const n of [1,2,3,4,-1,-2]){if(cand.size>=4)break;cand.add(n)}
+  p.push({q:`Qual è il numero di ossidazione di ${nomeEl(c.el)}?`,o:[...cand].sort((a,b)=>a-b).map(segno),g:segno(c.no),w:conto(c)+striscia(c.el,c.no)});
+  if(c.trad) p.push({q:'Nome tradizionale: che forma ha?',o:(()=>{const f=formaTrad(c);return FORME.includes(f)?FORME:mischia([f,'-oso/-osa','-ico/-ica','nome particolare'])})(),g:formaTrad(c),w:percheTrad(c)+` Nome: <b>${esc(c.trad)}</b>.`});
+  p.push({q:'Qual è il nome IUPAC con i prefissi?',o:opzioniNome(c),g:c.iupac,w:percheIupac(c)});
+  return p;
+}
+function avviaGuida(c){
+  $('#gIn').value=c.f;
+  const out=$('#gOut'); const passi=passiGuida(c);
+  out.innerHTML=`<div class="scheda"><div class="formula">${bella(c.f)}</div></div>`;
+  let i=0, errori=0;
+  const avanti=()=>{
+    if(i>=passi.length){
+      out.insertAdjacentHTML('beforeend',`<p><b>Finito.</b> ${errori?`Tentativi sbagliati: ${errori}.`:'Nessun errore.'} Riepilogo:</p>`+schedaHTML(c));return}
+    const s=passi[i];
+    const box=document.createElement('div');box.className='scheda';
+    box.innerHTML=`<b>${i+1}. ${s.q}</b><div class="opzioni"></div><div aria-live="polite"></div>`;
+    const [,op,fb]=box.children;
+    s.o.forEach(o=>{const b=document.createElement('button');b.textContent=o;
+      b.onclick=()=>{
+        if(o!==s.g){b.classList.add('errata');b.disabled=true;errori++;fb.innerHTML='<p>Non ancora: riprova.</p>';return}
+        b.classList.add('giusta');op.querySelectorAll('button').forEach(x=>x.disabled=true);
+        fb.innerHTML=`<div class="perche">${s.w}</div>`;i++;avanti();
+      };op.appendChild(b)});
+    out.appendChild(box);
+  };
+  avanti();
+}
+function iniziaGuida(){
+  const t=$('#gIn').value.trim(); if(!t)return;
+  const r=cercaFormula(t);
+  if(r&&r.c){avviaGuida(r.c); if(r.msg)$('#gOut').insertAdjacentHTML('afterbegin',`<div class="avviso">${esc(r.msg)}</div>`)}
+  else $('#gOut').innerHTML=`<div class="scheda">${r?analisiFuori(r.parti):'Non riconosco la formula. Scrivi i simboli come sulla tavola, per esempio Fe2O3.'}</div>`;
+}
+
+/* ---------- estrazione a caso ---------- */
+$('#eFam').innerHTML=Object.entries(FAMIGLIE).map(([k,v])=>`<label class="spunta"><input type="checkbox" value="${k}" ${k!=='covalente'?'checked':''}>${v.nome} (${COMPOSTI.filter(c=>c.fam===k).length})</label>`).join('');
+let mazzo=[], chiaveMazzo='';
+function estrai(){
+  const fam=[...document.querySelectorAll('#eFam input:checked')].map(x=>x.value);
+  if(!fam.length){$('#eOut').innerHTML='<div class="scheda">Scegli almeno una famiglia.</div>';return}
+  if(fam.join()!==chiaveMazzo||!mazzo.length){chiaveMazzo=fam.join();mazzo=mischia(COMPOSTI.filter(c=>fam.includes(c.fam)))}
+  const c=mazzo.pop(), modo=$('#eModo').value, out=$('#eOut');
+  if(modo==='tutto'){out.innerHTML=schedaHTML(c);return}
+  let domanda;
+  if(modo==='formula') domanda=`<div class="formula">${bella(c.f)}</div><p>Come si chiama?</p>`;
+  else{const unico=n=>{const r=cercaNome(n);return r.trovati.length===1&&!r.incompleti.length};const sc=mischia([['tradizionale',c.trad],['IUPAC',c.iupac]].filter(x=>x[1]&&unico(x[1])))[0];domanda=`<p>Nome ${sc[0]}:</p><div class="formula" style="font-size:1.6rem">${esc(sc[1])}</div><p>Qual è la formula?</p>`}
+  out.innerHTML=`<div class="scheda">${domanda}<button class="btn" id="eSol">Mostra la risposta</button></div>`;
+  $('#eSol').onclick=()=>out.innerHTML=schedaHTML(c);
+}
+
+/* ---------- tavola periodica ---------- */
+function posizione(e){
+  const z=e.z;
+  if(z===1)return[1,1]; if(z===2)return[1,18];
+  if(z<=10)return[2,z<=4?z-2:z+8]; if(z<=18)return[3,z<=12?z-10:z];
+  if(z<=36)return[4,z-18]; if(z<=54)return[5,z-36];
+  if(z>=57&&z<=71)return[9,z-54]; if(z>=89&&z<=103)return[10,z-86];
+  if(z<=56)return[6,z-54]; if(z<=86)return[6,z-68]; if(z<=88)return[7,z-86];
+  return[7,z-100];
+}
+const posti=Object.fromEntries(ELEMENTI.map(e=>[e.s,posizione(e)]));
+const inPosto=(r,g)=>ELEMENTI.find(e=>posti[e.s][0]===r&&posti[e.s][1]===g);
+ELEMENTI.forEach(e=>{
+  const [r,g]=posti[e.s]; const b=document.createElement('button');
+  const blocco=r>=9?'f':e.z>=113?'x':(g<=2||e.s==='He')?'s':g<=12?'d':'p';
+  let cl='cella '+blocco;
+  if(NON_METALLI.has(e.s)&&g>=13&&g<=17&&r<=6){
+    const sx=inPosto(r,g-1), giu=inPosto(r+1,g);
+    if(!sx||!NON_METALLI.has(sx.s))cl+=' sx';
+    if(giu&&!NON_METALLI.has(giu.s))cl+=' giu';
+  }
+  if(e.s==='H')cl+=' giu';
+  b.className=cl;b.style.gridRow=r;b.style.gridColumn=g;b.dataset.el=e.s;
+  b.innerHTML=`<small>${e.z}</small><b>${e.s}</b><small>${e.nome}</small><span class="no">${e.no}</span>`;
+  b.title=e.nome;
+  b.onclick=()=>mostraEl(e.s);
+  $('#griglia').appendChild(b);
+});
+$('#griglia').insertAdjacentHTML('beforeend','<div style="grid-row:8;grid-column:1/-1;height:10px"></div>');
+function mostraEl(s){
+  document.querySelectorAll('.cella').forEach(x=>x.classList.toggle('scelta',x.dataset.el===s));
+  const e=EL[s], lista=COMPOSTI.filter(c=>c.parti.some(p=>p.s===s));
+  const classe=e.z>=113?'':` (${tipo(s)})`;
+  $('#pEl').innerHTML=`<div class="scheda"><h2 style="margin:0">${s}, ${e.nome}${classe}</h2><p>Numeri di ossidazione di riferimento: <b style="background:var(--evid);padding:2px 8px">${e.no}</b></p>`+
+  (statiDi(s).length?`<div class="stati">${statiDi(s).map(n=>`<span>${segno(n)}</span>`).join('')}</div>`:'')+
+  (lista.length?`<p>Composti in archivio:</p><div class="riga">${lista.map(c=>`<button class="chip" data-apri="${c.f}">${bella(c.f)}</button>`).join('')}</div>`:'<p>Nessun composto in archivio.</p>')+'</div>';
+}
+
+/* ---------- navigazione ---------- */
+function scheda(t){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==t);
+  $('main').classList.toggle('largo',t==='tavola');
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>scheda(b.dataset.t));
+document.addEventListener('click',ev=>{
+  const g=ev.target.closest('[data-guida]'), a=ev.target.closest('[data-apri]');
+  if(g){scheda('guida');avviaGuida(perFormula[g.dataset.guida]);scrollTo(0,0)}
+  if(a){scheda('traduci');$('#tIn').value=a.dataset.apri;$('#tOut').innerHTML=schedaHTML(perFormula[a.dataset.apri]);scrollTo(0,0)}
+});
+$('#gVai').onclick=iniziaGuida; $('#gIn').onkeydown=e=>{if(e.key==='Enter')iniziaGuida()};
+$('#gCaso').onclick=()=>avviaGuida(mischia(COMPOSTI.filter(c=>c.fam!=='covalente'))[0]);
+$('#tVai').onclick=traduci; $('#tIn').onkeydown=e=>{if(e.key==='Enter')traduci()};
+$('#eVai').onclick=estrai;
+</script>
+</body>
+</html>
